@@ -42,3 +42,27 @@
   font-size: 20px;
   color: #0f172a;
 }
+
+.productos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.producto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: 180px;
+  aspect-ratio: 1 / 1;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.producto p {
+  margin: 0;
+}
