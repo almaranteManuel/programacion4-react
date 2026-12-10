@@ -66,3 +66,30 @@
 .producto p {
   margin: 0;
 }
+
+.contador {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contador-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contador-info p {
+  margin: 0;
+}
+
+.contador-mensaje {
+  font-weight: 600;
+  color: #b45309;
+}
+
+.contador-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
