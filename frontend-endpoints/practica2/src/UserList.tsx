@@ -18,6 +18,7 @@ export function UserList({ token }: { token: string }) {
   const [me, setMe] = useState<UserDetail | null>(null)
   const [selectId, setSelectId] = useState<number | null>(null)
   const [selectUser, setSelectUser] = useState<UserDetail | null>(null)
+  const [loading, setLoading] = useState<boolean>(true)
 
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL}/user`, {
@@ -29,7 +30,7 @@ export function UserList({ token }: { token: string }) {
         return
       }
       setUsers(data)
-    })
+    }).finally(() => setLoading(false))
   }, [token])
 
   useEffect(() => {
@@ -58,27 +59,33 @@ export function UserList({ token }: { token: string }) {
 
   return (
     <section>
-      <h2>Hola, {me?.name}</h2>
+      {loading ? (
+        <p>Cargando usuarios...</p>
+      ) : (
+        <>
+          <h2>Hola, {me?.name}</h2>
 
-      <ul className="user-list">
-        {users.map((user) => (
-          <li key={user.id} onClick={() => setSelectId(user.id)}>
-            <span>{user.name}</span>
-          </li>
-        ))}
-      </ul>
-      {selectUser && (
-        <div className="user-detail">
-          <h3>Detalle del usuario</h3>
-          <p>ID: {selectUser.id}</p>
-          <p>Nombre: {selectUser.name}</p>
-          <p>Edad: {selectUser.age}</p>
-          <p>Email: {selectUser.email}</p>
-          <p>País: {selectUser.country.name}</p>
-          <p>Roles: {selectUser.roles.map((role) => role.name).join(', ')}</p>
-        </div>
+          <ul className="user-list">
+            {users.map((user) => (
+              <li key={user.id} onClick={() => setSelectId(user.id)}>
+                <span>{user.name}</span>
+              </li>
+            ))}
+          </ul>
+
+          {selectUser && (
+            <div className="user-detail">
+              <h3>Detalle del usuario</h3>
+              <p>ID: {selectUser.id}</p>
+              <p>Nombre: {selectUser.name}</p>
+              <p>Edad: {selectUser.age}</p>
+              <p>Email: {selectUser.email}</p>
+              <p>País: {selectUser.country.name}</p>
+              <p>Roles: {selectUser.roles.map((role) => role.name).join(', ')}</p>
+            </div>
+          )}
+        </>
       )}
     </section>
-    // Vemos el detalle del usuario seleccionado, si hay alguno.
   )
 }
