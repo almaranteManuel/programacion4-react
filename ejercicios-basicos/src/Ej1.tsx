@@ -10,7 +10,7 @@ function Producto({ nombre, precio, stock }: ProductoProps) {
   return (
     <div className="producto">
       <p><strong>{nombre}</strong></p>
-      <p>{precio.toFixed(2)}</p>
+      <p>$ {precio.toFixed(2)}</p>
       <p>Stock: {stock === 0 ? "Sin stock" : stock}</p>
     </div>
   );

@@ -67,6 +67,15 @@
   margin: 0;
 }
 
+.oferta {
+  align-self: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 13px;
+}
+
 .contador {
   display: flex;
   flex-direction: column;
@@ -191,4 +200,43 @@
 .lista-vacia {
   margin: 0;
   color: #64748b;
+}
+
+.buscador {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.buscador input {
+  width: 260px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font: inherit;
+}
+
+.buscador input:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.buscador-resultados,
+.buscador-vacio {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.buscador ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.buscador li {
+  padding: 2px 0;
+  font-size: 14px;
 }
