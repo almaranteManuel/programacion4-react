@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 
 interface User {
   id: number
@@ -12,6 +13,14 @@ interface UserDetail extends User {
   roles: { name: string }[]
 }
 
+const INITIAL_FORM = {
+  nombre: '',
+  age: '',
+  email: '',
+  password: '',
+  countryId: '1',
+}
+
 export function UserList({ token }: { token: string }) {
   const [users, setUsers] = useState<User[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -20,6 +29,8 @@ export function UserList({ token }: { token: string }) {
   const [selectUser, setSelectUser] = useState<UserDetail | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
   const [searchTerm, setSearchTerm] = useState<string>('')
+  const [formError, setFormError] = useState<string | null>(null)
+  const [formData, setFormData] = useState({ ...INITIAL_FORM })
 
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL}/user`, {
@@ -96,13 +107,97 @@ export function UserList({ token }: { token: string }) {
     }).finally(() => setLoading(false))
   }
 
+  function handleChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setFormError(null)
+
+    if (!formData.nombre || !formData.age || !formData.email || !formData.password || !formData.countryId) {
+      setFormError('Todos los campos son obligatorios.')
+      return
+    }
+
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/user`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: formData.nombre,
+          age: Number(formData.age),
+          email: formData.email,
+          password: formData.password,
+          country_id: Number(formData.countryId),
+        }),
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        setFormError(typeof data.detail === 'string' ? data.detail : 'No se pudo crear el usuario')
+        return
+      }
+
+      setUsers((prev) => [...prev, { id: data.id, name: formData.nombre }])
+      setFormData({ ...INITIAL_FORM })
+    } catch {
+      setFormError('Error al registrar el usuario.')
+    }
+  }
+
   if (error) return <p className="error">{error}</p>
 
   return (
     <section>
       {me && <h2>Hola, {me.name} ({me.roles.map((rol) => rol.name).join(', ')})</h2>}
 
-      <div>
+      <form className="user-form" onSubmit={handleSubmit}>
+        <input
+          name="nombre"
+          value={formData.nombre}
+          onChange={handleChange}
+          placeholder="Nombre"
+          required
+        />
+        <input
+          name="email"
+          type="email"
+          value={formData.email}
+          onChange={handleChange}
+          placeholder="Email"
+          required
+        />
+        <input
+          name="age"
+          type="number"
+          value={formData.age}
+          onChange={handleChange}
+          placeholder="Edad"
+          required
+        />
+        <input
+          name="password"
+          type="password"
+          value={formData.password}
+          onChange={handleChange}
+          placeholder="Contraseña"
+          minLength={4}
+          required
+        />
+        <select name="countryId" value={formData.countryId} onChange={handleChange} required>
+          <option value="1">Argentina</option>
+          <option value="2">Brasil</option>
+        </select>
+        <button type="submit">Registrar</button>
+        {formError && <p className="error">{formError}</p>}
+      </form>
+
+      <div className="search-bar">
         <input
           type="text"
           placeholder="Buscar usuario por nombre"
