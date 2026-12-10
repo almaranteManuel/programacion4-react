@@ -19,6 +19,7 @@ export function UserList({ token }: { token: string }) {
   const [selectId, setSelectId] = useState<number | null>(null)
   const [selectUser, setSelectUser] = useState<UserDetail | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
+  const [searchTerm, setSearchTerm] = useState<string>('')
 
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL}/user`, {
@@ -55,16 +56,67 @@ export function UserList({ token }: { token: string }) {
       .then(setSelectUser)
   }, [token, selectId])
 
+  function buscar() {
+    if (searchTerm.trim() === '') return
+
+    setLoading(true)
+    setError(null)
+    setSelectId(null)
+    setSelectUser(null)
+
+    const url = `${import.meta.env.VITE_API_URL}/user/search/${encodeURIComponent(searchTerm.trim())}`
+
+    fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      .then(async (response) => {
+        const data = await response.json()
+        if (!response.ok) {
+          setError(data.detail)
+          return
+        }
+        setUsers(data)
+      })
+      .finally(() => setLoading(false))
+  }
+
+  function limpiar() {
+    setSearchTerm('')
+    setSelectId(null)
+    setSelectUser(null)
+    setLoading(true)
+    setError(null)
+    fetch(`${import.meta.env.VITE_API_URL}/user`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then(async (response) => {
+      const data = await response.json()
+      if (!response.ok) {
+        setError(data.detail)
+        return
+      }
+      setUsers(data)
+    }).finally(() => setLoading(false))
+  }
+
   if (error) return <p className="error">{error}</p>
 
   return (
     <section>
+      <h2>Hola, {me?.name}</h2>
+
+      <div>
+        <input
+          type="text"
+          placeholder="Buscar usuario por nombre"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        <button onClick={buscar}>Buscar</button>
+        <button onClick={limpiar}>Limpiar</button>
+      </div>
+
       {loading ? (
         <p>Cargando usuarios...</p>
       ) : (
         <>
-          <h2>Hola, {me?.name}</h2>
-
           <ul className="user-list">
             {users.map((user) => (
               <li key={user.id} onClick={() => setSelectId(user.id)}>
