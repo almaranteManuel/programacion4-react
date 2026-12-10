@@ -80,6 +80,7 @@
 }
 
 .contador-info p {
+  font-size: 25px;
   margin: 0;
 }
 
@@ -92,4 +93,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.mostrar-ocultar p {
+  font-size: 18px;
+  margin: 0;
 }

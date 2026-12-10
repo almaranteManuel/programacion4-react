@@ -19,7 +19,7 @@ export default function Ej2() {
   return (
     <div className="contador">
       <div className="contador-info">
-        <p>Contador: {contador}</p>
+        <p><strong>{contador}</strong></p>
         {contador === 10 && <p className="contador-mensaje">¡Has alcanzado el máximo!</p>}
         {contador === 0 && <p className="contador-mensaje">¡Has alcanzado el mínimo!</p>}
       </div>
