@@ -67,4 +67,33 @@
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   background: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.user-list li:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.user-detail {
+  margin-top: 24px;
+  padding: 16px 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.user-detail h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.user-detail p {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.user-detail p:last-child {
+  margin-bottom: 0;
 }

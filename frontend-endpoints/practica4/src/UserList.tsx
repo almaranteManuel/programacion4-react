@@ -100,7 +100,7 @@ export function UserList({ token }: { token: string }) {
 
   return (
     <section>
-      <h2>Hola, {me?.name}</h2>
+      {me && <h2>Hola, {me.name} ({me.roles.map((rol) => rol.name).join(', ')})</h2>}
 
       <div>
         <input
