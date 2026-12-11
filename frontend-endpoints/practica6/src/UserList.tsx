@@ -258,6 +258,10 @@ export function UserList({ token }: { token: string }) {
             {users.map((user) => (
               <li key={user.id} onClick={() => setSelectId(user.id)}>
                 <span>{user.name}</span>
+                <button onClick={(e) => {
+                  e.stopPropagation()
+                  eliminarUsuario(user.id)
+                }}>Eliminar</button>
               </li>
             ))}
           </ul>

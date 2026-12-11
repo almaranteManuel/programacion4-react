@@ -32,6 +32,7 @@ export function UserList({ token }: { token: string }) {
   const [formError, setFormError] = useState<string | null>(null)
   const [formData, setFormData] = useState({ ...INITIAL_FORM })
   const [soloMayores, setSoloMayores] = useState<boolean>(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL}/user`, {
@@ -115,7 +116,7 @@ export function UserList({ token }: { token: string }) {
     const url = next
       ? `${import.meta.env.VITE_API_URL}/user_mayores`
       : `${import.meta.env.VITE_API_URL}/user`
-    
+
     setSoloMayores(next)
     setLoading(true)
     setError(null)
@@ -131,6 +132,32 @@ export function UserList({ token }: { token: string }) {
         }
         setUsers(data)
       })
+      .finally(() => setLoading(false))
+  }
+
+  function eliminarUsuario(id: number) {
+    if (!window.confirm('¿Estás seguro de que deseas eliminar este usuario?')) return
+
+    setLoading(true)
+    setDeleteError(null)
+
+    fetch(`${import.meta.env.VITE_API_URL}/user/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          const data = await response.json()
+          setDeleteError(data.detail)
+          return
+        }
+        setUsers((prev) => prev.filter((user) => user.id !== id))
+        if (selectId === id) {
+          setSelectId(null)
+          setSelectUser(null)
+        }
+      })
+      .catch(() => setDeleteError('Error al eliminar el usuario.'))
       .finally(() => setLoading(false))
   }
 
@@ -250,6 +277,8 @@ export function UserList({ token }: { token: string }) {
         </button>
       </div>
 
+      {deleteError && <p className="error delete-error">{deleteError}</p>}
+
       {loading ? (
         <p>Cargando usuarios...</p>
       ) : (
@@ -258,6 +287,15 @@ export function UserList({ token }: { token: string }) {
             {users.map((user) => (
               <li key={user.id} onClick={() => setSelectId(user.id)}>
                 <span>{user.name}</span>
+                <button
+                  className="delete-button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    eliminarUsuario(user.id)
+                  }}
+                >
+                  Borrar
+                </button>
               </li>
             ))}
           </ul>
