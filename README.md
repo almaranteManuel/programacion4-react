@@ -53,6 +53,17 @@ Las prácticas consumen la API de la cátedra. Antes de ejecutar una práctica:
 1. Copiar `.env.example` a `.env` dentro de la carpeta de la práctica.
 2. Ajustar `VITE_API_URL` si la API no corre en `http://localhost:8000`.
 
+La API de la cátedra debe estar disponible en esa URL. Trae estos usuarios para probar:
+
+| Email | Contraseña | Rol |
+| --- | --- | --- |
+| `mgomez@email.com` | `123` | ADMIN |
+| `sfer@email.com` | `123` | REGULAR |
+
+`mgomez` puede crear y borrar usuarios; `sfer` recibe `403` en esas operaciones, lo que sirve
+para ver los mensajes de permisos. El token de sesión vence a los 30 minutos (la práctica 8
+explica cómo probar ese caso sin esperar).
+
 > La práctica 9 no lleva carpeta: sus respuestas se entregan en el cuestionario.
 
 ## Scripts disponibles
