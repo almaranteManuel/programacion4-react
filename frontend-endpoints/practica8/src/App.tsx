@@ -37,7 +37,7 @@ export default function App() {
   function cerrarPorSesionVencida() {
     localStorage.removeItem('token')
     setToken(null)
-    setError('Sesión vencida. Por favor, ingrese nuevamente.')
+    setError('Tu sesión venció')
   }
 
   if (token) {
