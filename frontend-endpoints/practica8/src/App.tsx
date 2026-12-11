@@ -34,6 +34,12 @@ export default function App() {
     setToken(null)
   }
 
+  function cerrarPorSesionVencida() {
+    localStorage.removeItem('token')
+    setToken(null)
+    setError('Sesión vencida. Por favor, ingrese nuevamente.')
+  }
+
   if (token) {
     return (
       <div className="app">
@@ -41,7 +47,7 @@ export default function App() {
           <h1>Programación IV</h1>
           <button onClick={logout}>Salir</button>
         </header>
-        <UserList token={token} />
+        <UserList token={token} onUnauthorized={cerrarPorSesionVencida} />
       </div>
     )
   }

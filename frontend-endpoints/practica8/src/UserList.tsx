@@ -21,7 +21,7 @@ const INITIAL_FORM = {
   countryId: '1',
 }
 
-export function UserList({ token }: { token: string }) {
+export function UserList({ token, onUnauthorized }: { token: string; onUnauthorized: () => void }) {
   const [users, setUsers] = useState<User[]>([])
   const [error, setError] = useState<string | null>(null)
   const [me, setMe] = useState<UserDetail | null>(null)
@@ -38,6 +38,10 @@ export function UserList({ token }: { token: string }) {
     fetch(`${import.meta.env.VITE_API_URL}/user`, {
       headers: { Authorization: `Bearer ${token}` },
     }).then(async (response) => {
+      if (response.status === 401) {
+        onUnauthorized()
+        return
+      }
       const data = await response.json()
       if (!response.ok) {
         setError(data.detail)
@@ -45,18 +49,30 @@ export function UserList({ token }: { token: string }) {
       }
       setUsers(data)
     }).finally(() => setLoading(false))
-  }, [token])
+  }, [token, onUnauthorized])
 
   useEffect(() => {
-    const headers = { Authorization: `Bearer ${token}` }
-    const api = import.meta.env.VITE_API_URL
+    async function cargarMe() {
+      const headers = { Authorization: `Bearer ${token}` }
+      const api = import.meta.env.VITE_API_URL
 
-    fetch(`${api}/user/me/id`, { headers })
-      .then((response) => response.json())
-      .then(({ id }) => fetch(`${api}/user/${id}`, { headers }))
-      .then((response) => response.json())
-      .then(setMe)
-  }, [token])
+      const idResponse = await fetch(`${api}/user/me/id`, { headers })
+      if (idResponse.status === 401) {
+        onUnauthorized()
+        return
+      }
+      const { id } = await idResponse.json()
+
+      const userResponse = await fetch(`${api}/user/${id}`, { headers })
+      if (userResponse.status === 401) {
+        onUnauthorized()
+        return
+      }
+      setMe(await userResponse.json())
+    }
+
+    cargarMe()
+  }, [token, onUnauthorized])
 
   useEffect(() => {
     if (selectId === null) return
@@ -65,9 +81,17 @@ export function UserList({ token }: { token: string }) {
     const api = import.meta.env.VITE_API_URL
 
     fetch(`${api}/user/${selectId}`, { headers })
-      .then((response) => response.json())
-      .then(setSelectUser)
-  }, [token, selectId])
+      .then((response) => {
+        if (response.status === 401) {
+          onUnauthorized()
+          return null
+        }
+        return response.json()
+      })
+      .then((user) => {
+        if (user) setSelectUser(user)
+      })
+  }, [token, selectId, onUnauthorized])
 
   function buscar() {
     if (searchTerm.trim() === '') return
@@ -81,6 +105,10 @@ export function UserList({ token }: { token: string }) {
 
     fetch(url, { headers: { Authorization: `Bearer ${token}` } })
       .then(async (response) => {
+        if (response.status === 401) {
+          onUnauthorized()
+          return
+        }
         const data = await response.json()
         if (!response.ok) {
           setError(data.detail)
@@ -101,6 +129,10 @@ export function UserList({ token }: { token: string }) {
     fetch(`${import.meta.env.VITE_API_URL}/user`, {
       headers: { Authorization: `Bearer ${token}` },
     }).then(async (response) => {
+      if (response.status === 401) {
+        onUnauthorized()
+        return
+      }
       const data = await response.json()
       if (!response.ok) {
         setError(data.detail)
@@ -125,6 +157,10 @@ export function UserList({ token }: { token: string }) {
 
     fetch(url, { headers: { Authorization: `Bearer ${token}` } })
       .then(async (response) => {
+        if (response.status === 401) {
+          onUnauthorized()
+          return
+        }
         const data = await response.json()
         if (!response.ok) {
           setError(data.detail)
@@ -146,6 +182,10 @@ export function UserList({ token }: { token: string }) {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(async (response) => {
+        if (response.status === 401) {
+          onUnauthorized()
+          return
+        }
         if (!response.ok) {
           const data = await response.json()
           setDeleteError(data.detail)
@@ -190,6 +230,11 @@ export function UserList({ token }: { token: string }) {
           country_id: Number(formData.countryId),
         }),
       })
+      if (response.status === 401) {
+        onUnauthorized()
+        return
+      }
+
       if (!response.ok) {
         const contentType = response.headers.get('content-type') ?? ''
         const data = contentType.includes('application/json') ? await response.json() : null
