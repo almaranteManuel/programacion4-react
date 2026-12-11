@@ -31,6 +31,7 @@ export function UserList({ token }: { token: string }) {
   const [searchTerm, setSearchTerm] = useState<string>('')
   const [formError, setFormError] = useState<string | null>(null)
   const [formData, setFormData] = useState({ ...INITIAL_FORM })
+  const [soloMayores, setSoloMayores] = useState<boolean>(false)
 
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL}/user`, {
@@ -90,6 +91,7 @@ export function UserList({ token }: { token: string }) {
   }
 
   function limpiar() {
+    setSoloMayores(false)
     setSearchTerm('')
     setSelectId(null)
     setSelectUser(null)
@@ -105,6 +107,31 @@ export function UserList({ token }: { token: string }) {
       }
       setUsers(data)
     }).finally(() => setLoading(false))
+  }
+
+  function alternarMayores() {
+    const next = !soloMayores
+
+    const url = next
+      ? `${import.meta.env.VITE_API_URL}/user_mayores`
+      : `${import.meta.env.VITE_API_URL}/user`
+    
+    setSoloMayores(next)
+    setLoading(true)
+    setError(null)
+    setSelectId(null)
+    setSelectUser(null)
+
+    fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      .then(async (response) => {
+        const data = await response.json()
+        if (!response.ok) {
+          setError(data.detail)
+          return
+        }
+        setUsers(data)
+      })
+      .finally(() => setLoading(false))
   }
 
   function handleChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
@@ -136,14 +163,26 @@ export function UserList({ token }: { token: string }) {
           country_id: Number(formData.countryId),
         }),
       })
-      const data = await response.json()
-
       if (!response.ok) {
-        setFormError(typeof data.detail === 'string' ? data.detail : 'No se pudo crear el usuario')
+        const contentType = response.headers.get('content-type') ?? ''
+        const data = contentType.includes('application/json') ? await response.json() : null
+        const detail = typeof data?.detail === 'string' ? data.detail : null
+
+        setFormError(
+          detail ??
+            (response.status === 500
+              ? 'No se pudo crear el usuario. Revisá que el email no esté ya registrado.'
+              : `No se pudo crear el usuario (${response.status}).`),
+        )
         return
       }
 
-      setUsers((prev) => [...prev, { id: data.id, name: formData.nombre }])
+      const data = await response.json()
+
+      // Si estamos viendo "Solo mayores", no agregamos un menor recién creado.
+      if (!soloMayores || Number(formData.age) >= 18) {
+        setUsers((prev) => [...prev, { id: data.id, name: formData.nombre }])
+      }
       setFormData({ ...INITIAL_FORM })
     } catch {
       setFormError('Error al registrar el usuario.')
@@ -206,6 +245,9 @@ export function UserList({ token }: { token: string }) {
         />
         <button onClick={buscar}>Buscar</button>
         <button onClick={limpiar}>Limpiar</button>
+        <button onClick={alternarMayores}>
+          {soloMayores ? 'Todos' : 'Solo mayores'}
+        </button>
       </div>
 
       {loading ? (
